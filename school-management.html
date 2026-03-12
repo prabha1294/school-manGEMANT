@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduPrime — School Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#0A1628;--navy2:#112240;--navy3:#1A3A5C;
+  --gold:#F5A623;--gold2:#FFBE4D;
+  --teal:#0DBFBF;--teal2:#00E5E5;
+  --red:#E85454;--green:#27C17B;--purple:#8B5CF6;
+  --text:#E8EDF5;--muted:#7A8BA8;--border:#1E3A5F;
+  --card:#112240;--card2:#162B4A;
+  --sidebar-w:240px;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--navy);color:var(--text);min-height:100vh;display:flex;overflow-x:hidden}
+
+/* SIDEBAR */
+.sidebar{width:var(--sidebar-w);background:var(--navy2);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;bottom:0;left:0;z-index:50;transition:transform .3s}
+.sidebar-logo{padding:1.5rem 1.4rem 1.2rem;border-bottom:1px solid var(--border)}
+.sidebar-logo .brand{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:800;color:var(--gold);letter-spacing:-0.5px}
+.sidebar-logo .sub{font-size:0.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:2px;margin-top:2px}
+.sidebar-nav{flex:1;padding:1rem 0.7rem;display:flex;flex-direction:column;gap:2px;overflow-y:auto}
+.nav-section{font-size:0.65rem;text-transform:uppercase;letter-spacing:2px;color:var(--muted);padding:0.8rem 0.7rem 0.3rem;font-weight:700}
+.nav-item{display:flex;align-items:center;gap:0.7rem;padding:0.62rem 0.9rem;border-radius:10px;cursor:pointer;transition:all .18s;color:var(--muted);font-size:0.875rem;font-weight:500;border:1px solid transparent}
+.nav-item:hover{background:var(--border);color:var(--text)}
+.nav-item.active{background:linear-gradient(135deg,rgba(245,166,35,.15),rgba(13,191,191,.1));color:var(--gold);border-color:rgba(245,166,35,.2)}
+.nav-item .icon{font-size:1.1rem;width:22px;text-align:center}
+.nav-badge{margin-left:auto;background:var(--red);color:white;font-size:0.65rem;font-weight:700;padding:2px 6px;border-radius:100px}
+.sidebar-footer{padding:1rem;border-top:1px solid var(--border)}
+.user-card{display:flex;align-items:center;gap:0.7rem;padding:0.7rem;background:var(--card2);border-radius:10px}
+.user-avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--teal));display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.85rem;color:var(--navy);flex-shrink:0}
+.user-name{font-size:0.82rem;font-weight:700;color:var(--text)}
+.user-role{font-size:0.7rem;color:var(--muted)}
+
+/* MAIN */
+.main{margin-left:var(--sidebar-w);flex:1;display:flex;flex-direction:column;min-height:100vh}
+.topbar{background:var(--navy2);border-bottom:1px solid var(--border);padding:0 2rem;height:62px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:40}
+.topbar-title{font-family:'Playfair Display',serif;font-size:1.25rem;font-weight:700;color:var(--text)}
+.topbar-right{display:flex;gap:0.8rem;align-items:center}
+.topbar-btn{background:var(--card2);border:1px solid var(--border);color:var(--muted);padding:0.45rem 1rem;border-radius:8px;font-size:0.82rem;font-weight:600;cursor:pointer;transition:all .18s;font-family:'DM Sans',sans-serif}
+.topbar-btn:hover{border-color:var(--gold);color:var(--gold)}
+.topbar-btn.primary{background:var(--gold);border-color:var(--gold);color:var(--navy);font-weight:700}
+.topbar-btn.primary:hover{background:var(--gold2)}
+.search-box{background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:0.45rem 1rem;display:flex;align-items:center;gap:0.5rem}
+.search-box input{background:none;border:none;outline:none;color:var(--text);font-family:'DM Sans',sans-serif;font-size:0.85rem;width:180px}
+.search-box input::placeholder{color:var(--muted)}
+
+/* PAGE */
+.page{padding:2rem;display:none;animation:fadeIn .3s ease}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* STATS GRID */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:1.2rem;margin-bottom:2rem}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:1.4rem;position:relative;overflow:hidden;transition:transform .2s,box-shadow .2s}
+.stat-card:hover{transform:translateY(-3px);box-shadow:0 12px 40px rgba(0,0,0,0.4)}
+.stat-card::before{content:'';position:absolute;inset:0;opacity:.04;background:radial-gradient(circle at 80% 20%,white,transparent)}
+.stat-icon{font-size:1.8rem;margin-bottom:0.7rem}
+.stat-val{font-family:'Playfair Display',serif;font-size:2rem;font-weight:700;line-height:1}
+.stat-label{font-size:0.78rem;color:var(--muted);margin-top:0.3rem;font-weight:500}
+.stat-trend{font-size:0.72rem;font-weight:700;margin-top:0.5rem}
+.stat-card.gold{border-color:rgba(245,166,35,.3);background:linear-gradient(135deg,var(--card),rgba(245,166,35,.06))}
+.stat-card.teal{border-color:rgba(13,191,191,.3);background:linear-gradient(135deg,var(--card),rgba(13,191,191,.06))}
+.stat-card.green{border-color:rgba(39,193,123,.3);background:linear-gradient(135deg,var(--card),rgba(39,193,123,.06))}
+.stat-card.purple{border-color:rgba(139,92,246,.3);background:linear-gradient(135deg,var(--card),rgba(139,92,246,.06))}
+.stat-card.red{border-color:rgba(232,84,84,.3);background:linear-gradient(135deg,var(--card),rgba(232,84,84,.06))}
+
+/* SECTION HEADER */
+.sec-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.2rem}
+.sec-title{font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700}
+.sec-actions{display:flex;gap:0.6rem}
+
+/* TABLE */
+.table-wrap{background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden}
+table{width:100%;border-collapse:collapse}
+thead th{background:var(--navy2);padding:0.9rem 1.2rem;text-align:left;font-size:0.72rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);font-weight:700;white-space:nowrap}
+tbody td{padding:0.85rem 1.2rem;border-top:1px solid var(--border);font-size:0.875rem;vertical-align:middle}
+tbody tr:hover td{background:rgba(255,255,255,.02)}
+.avatar-cell{display:flex;align-items:center;gap:0.75rem}
+.av{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.8rem;flex-shrink:0}
+.badge{display:inline-flex;align-items:center;padding:0.25rem 0.7rem;border-radius:100px;font-size:0.72rem;font-weight:700}
+.badge.active{background:rgba(39,193,123,.15);color:var(--green)}
+.badge.inactive{background:rgba(232,84,84,.15);color:var(--red)}
+.badge.pending{background:rgba(245,166,35,.15);color:var(--gold)}
+.badge.pass{background:rgba(39,193,123,.15);color:var(--green)}
+.badge.fail{background:rgba(232,84,84,.15);color:var(--red)}
+.badge.present{background:rgba(13,191,191,.15);color:var(--teal)}
+.badge.absent{background:rgba(232,84,84,.15);color:var(--red)}
+.action-btns{display:flex;gap:0.4rem}
+.act-btn{background:var(--card2);border:1px solid var(--border);color:var(--muted);padding:0.3rem 0.7rem;border-radius:6px;font-size:0.75rem;cursor:pointer;transition:all .15s;font-family:'DM Sans',sans-serif}
+.act-btn:hover{border-color:var(--gold);color:var(--gold)}
+.act-btn.danger:hover{border-color:var(--red);color:var(--red)}
+
+/* GRID 2 */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:1.5rem}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1.2rem;margin-bottom:1.5rem}
+@media(max-width:900px){.grid2,.grid3{grid-template-columns:1fr}}
+
+/* CARD */
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:1.4rem}
+.card-title{font-family:'Playfair Display',serif;font-size:1rem;font-weight:700;margin-bottom:1rem}
+
+/* SCHEDULE */
+.schedule-list{display:flex;flex-direction:column;gap:0.6rem}
+.sched-item{display:flex;align-items:center;gap:1rem;padding:0.75rem 1rem;background:var(--card2);border-radius:10px;border-left:3px solid var(--gold)}
+.sched-item.teal{border-left-color:var(--teal)}
+.sched-item.green{border-left-color:var(--green)}
+.sched-item.purple{border-left-color:var(--purple)}
+.sched-item.red{border-left-color:var(--red)}
+.sched-time{font-size:0.75rem;font-weight:700;color:var(--muted);min-width:80px}
+.sched-name{font-size:0.875rem;font-weight:600}
+.sched-teacher{font-size:0.75rem;color:var(--muted)}
+.sched-room{margin-left:auto;font-size:0.72rem;font-weight:700;color:var(--teal);background:rgba(13,191,191,.1);padding:0.2rem 0.6rem;border-radius:6px}
+
+/* NOTICE BOARD */
+.notice-list{display:flex;flex-direction:column;gap:0.8rem}
+.notice{padding:0.9rem 1rem;background:var(--card2);border-radius:10px;border-left:3px solid var(--teal)}
+.notice.urgent{border-left-color:var(--red)}
+.notice.info{border-left-color:var(--purple)}
+.notice-title{font-size:0.875rem;font-weight:700}
+.notice-meta{font-size:0.72rem;color:var(--muted);margin-top:0.3rem}
+
+/* ATTENDANCE CHART */
+.att-bars{display:flex;flex-direction:column;gap:0.75rem}
+.att-row{display:flex;align-items:center;gap:1rem}
+.att-label{font-size:0.8rem;font-weight:600;min-width:70px}
+.att-bar-bg{flex:1;height:10px;background:var(--border);border-radius:100px;overflow:hidden}
+.att-bar{height:100%;border-radius:100px;transition:width 1s ease}
+.att-pct{font-size:0.78rem;font-weight:700;min-width:35px;text-align:right}
+
+/* FORM */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.form-group{display:flex;flex-direction:column;gap:0.4rem}
+.form-group.full{grid-column:1/-1}
+.form-label{font-size:0.78rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+.form-input,.form-select{background:var(--card2);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:0.7rem 1rem;font-family:'DM Sans',sans-serif;font-size:0.875rem;outline:none;transition:border .2s;width:100%}
+.form-input:focus,.form-select:focus{border-color:var(--gold)}
+.form-select option{background:var(--navy2)}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:200;display:none;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+.modal-overlay.open{display:flex}
+.modal{background:var(--navy2);border:1px solid var(--border);border-radius:20px;padding:2rem;width:min(580px,95vw);max-height:90vh;overflow-y:auto;animation:fadeIn .25s ease}
+.modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem}
+.modal-title{font-family:'Playfair Display',serif;font-size:1.25rem;font-weight:700}
+.modal-close{background:var(--card2);border:1px solid var(--border);color:var(--muted);width:32px;height:32px;border-radius:8px;cursor:pointer;font-size:1.1rem;display:flex;align-items:center;justify-content:center}
+.modal-close:hover{border-color:var(--red);color:var(--red)}
+.modal-footer{display:flex;gap:0.8rem;justify-content:flex-end;margin-top:1.5rem}
+
+/* PROGRESS BAR */
+.progress-wrap{margin-bottom:0.8rem}
+.progress-label{display:flex;justify-content:space-between;font-size:0.8rem;margin-bottom:0.4rem}
+.progress-label span:first-child{font-weight:600}
+.progress-label span:last-child{color:var(--muted)}
+.progress-bar{height:8px;background:var(--border);border-radius:100px;overflow:hidden}
+.progress-fill{height:100%;border-radius:100px}
+
+/* FEE */
+.fee-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:1.5rem}
+.fee-box{background:var(--card2);border-radius:12px;padding:1rem;text-align:center;border:1px solid var(--border)}
+.fee-box .val{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:700;margin-bottom:0.2rem}
+.fee-box .lbl{font-size:0.72rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:1px}
+
+/* TOAST */
+.toast{position:fixed;bottom:2rem;right:2rem;background:var(--green);color:var(--navy);padding:0.8rem 1.5rem;border-radius:12px;font-weight:700;font-size:0.875rem;z-index:500;display:none;animation:slideUp .3s ease}
+@keyframes slideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+
+/* EXAM */
+.exam-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1rem;margin-bottom:1.5rem}
+.exam-card{background:var(--card2);border:1px solid var(--border);border-radius:14px;padding:1.2rem;transition:all .2s}
+.exam-card:hover{border-color:var(--gold);transform:translateY(-2px)}
+.exam-subject{font-size:0.72rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);font-weight:700}
+.exam-name{font-family:'Playfair Display',serif;font-size:1rem;font-weight:700;margin:0.3rem 0}
+.exam-date{font-size:0.8rem;color:var(--gold);font-weight:600}
+.exam-info{display:flex;gap:1rem;margin-top:0.8rem;font-size:0.75rem;color:var(--muted)}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:var(--navy)}::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+
+/* MOBILE */
+@media(max-width:768px){
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.open{transform:translateX(0)}
+  .main{margin-left:0}
+  .topbar{padding:0 1rem}
+  .page{padding:1rem}
+  .stats-grid{grid-template-columns:1fr 1fr}
+  .form-grid{grid-template-columns:1fr}
+  .fee-summary{grid-template-columns:1fr}
+  .mobile-menu{display:flex!important}
+  .search-box{display:none}
+}
+.mobile-menu{display:none;background:none;border:none;color:var(--text);font-size:1.4rem;cursor:pointer;margin-right:0.5rem}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="brand">EduPrime</div>
+    <div class="sub">School Management System</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section">Overview</div>
+    <div class="nav-item active" onclick="showPage('dashboard',this)"><span class="icon">🏛️</span> Dashboard</div>
+
+    <div class="nav-section">Academics</div>
+    <div class="nav-item" onclick="showPage('students',this)"><span class="icon">🎓</span> Students</div>
+    <div class="nav-item" onclick="showPage('teachers',this)"><span class="icon">👩‍🏫</span> Teachers</div>
+    <div class="nav-item" onclick="showPage('classes',this)"><span class="icon">🏫</span> Classes</div>
+    <div class="nav-item" onclick="showPage('attendance',this)"><span class="icon">📋</span> Attendance</div>
+    <div class="nav-item" onclick="showPage('exams',this)"><span class="icon">📝</span> Exams & Results</div>
+
+    <div class="nav-section">Administration</div>
+    <div class="nav-item" onclick="showPage('fees',this)"><span class="icon">💰</span> Fee Management <span class="nav-badge">3</span></div>
+    <div class="nav-item" onclick="showPage('notice',this)"><span class="icon">📢</span> Notice Board</div>
+    <div class="nav-item" onclick="showPage('timetable',this)"><span class="icon">📅</span> Timetable</div>
+    <div class="nav-item" onclick="showPage('library',this)"><span class="icon">📚</span> Library</div>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-card">
+      <div class="user-avatar">AP</div>
+      <div>
+        <div class="user-name">Admin Principal</div>
+        <div class="user-role">Administrator</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <header class="topbar">
+    <div style="display:flex;align-items:center;gap:0.8rem">
+      <button class="mobile-menu" onclick="toggleSidebar()">☰</button>
+      <div class="topbar-title" id="page-title">Dashboard</div>
+    </div>
+    <div class="topbar-right">
+      <div class="search-box"><span>🔍</span><input type="text" placeholder="Search anything..."></div>
+      <button class="topbar-btn" onclick="showToast('Refreshed!')">↻ Refresh</button>
+      <button class="topbar-btn primary" id="add-btn" onclick="openModal()">+ Add New</button>
+    </div>
+  </header>
+
+  <!-- ==================== DASHBOARD ==================== -->
+  <div class="page active" id="page-dashboard">
+    <div class="stats-grid">
+      <div class="stat-card gold"><div class="stat-icon">🎓</div><div class="stat-val" style="color:var(--gold)">1,284</div><div class="stat-label">Total Students</div><div class="stat-trend" style="color:var(--green)">↑ +42 this month</div></div>
+      <div class="stat-card teal"><div class="stat-icon">👩‍🏫</div><div class="stat-val" style="color:var(--teal)">86</div><div class="stat-label">Teaching Staff</div><div class="stat-trend" style="color:var(--green)">↑ +3 new hires</div></div>
+      <div class="stat-card green"><div class="stat-icon">📊</div><div class="stat-val" style="color:var(--green)">94.2%</div><div class="stat-label">Avg Attendance</div><div class="stat-trend" style="color:var(--green)">↑ +1.8% vs last month</div></div>
+      <div class="stat-card purple"><div class="stat-icon">💰</div><div class="stat-val" style="color:var(--purple)">₹8.4L</div><div class="stat-label">Fees Collected</div><div class="stat-trend" style="color:var(--red)">↓ ₹1.2L pending</div></div>
+      <div class="stat-card red"><div class="stat-icon">📝</div><div class="stat-val" style="color:var(--red)">6</div><div class="stat-label">Exams This Week</div><div class="stat-trend" style="color:var(--muted)">Next: Math — Mon</div></div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <div class="card-title">📊 Class-wise Attendance</div>
+        <div class="att-bars">
+          <div class="att-row"><div class="att-label">Class X</div><div class="att-bar-bg"><div class="att-bar" style="width:96%;background:var(--green)"></div></div><div class="att-pct" style="color:var(--green)">96%</div></div>
+          <div class="att-row"><div class="att-label">Class IX</div><div class="att-bar-bg"><div class="att-bar" style="width:91%;background:var(--teal)"></div></div><div class="att-pct" style="color:var(--teal)">91%</div></div>
+          <div class="att-row"><div class="att-label">Class VIII</div><div class="att-bar-bg"><div class="att-bar" style="width:88%;background:var(--gold)"></div></div><div class="att-pct" style="color:var(--gold)">88%</div></div>
+          <div class="att-row"><div class="att-label">Class VII</div><div class="att-bar-bg"><div class="att-bar" style="width:93%;background:var(--teal)"></div></div><div class="att-pct" style="color:var(--teal)">93%</div></div>
+          <div class="att-row"><div class="att-label">Class VI</div><div class="att-bar-bg"><div class="att-bar" style="width:79%;background:var(--red)"></div></div><div class="att-pct" style="color:var(--red)">79%</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">📢 Latest Notices</div>
+        <div class="notice-list">
+          <div class="notice urgent"><div class="notice-title">🚨 Parent-Teacher Meeting — 15th March</div><div class="notice-meta">Posted by Admin · 2 hours ago</div></div>
+          <div class="notice"><div class="notice-title">📅 Annual Sports Day — 22nd March</div><div class="notice-meta">Posted by Principal · Yesterday</div></div>
+          <div class="notice info"><div class="notice-title">📚 Library books due for renewal</div><div class="notice-meta">Posted by Librarian · 2 days ago</div></div>
+          <div class="notice"><div class="notice-title">🎓 Scholarship applications open</div><div class="notice-meta">Posted by Admin · 3 days ago</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <div class="card-title">📅 Today's Schedule</div>
+        <div class="schedule-list">
+          <div class="sched-item"><div class="sched-time">8:00–9:00</div><div><div class="sched-name">Mathematics</div><div class="sched-teacher">Mr. Sharma · Class X-A</div></div><div class="sched-room">Room 201</div></div>
+          <div class="sched-item teal"><div class="sched-time">9:00–10:00</div><div><div class="sched-name">Physics</div><div class="sched-teacher">Ms. Patel · Class X-B</div></div><div class="sched-room">Lab 1</div></div>
+          <div class="sched-item green"><div class="sched-time">10:15–11:15</div><div><div class="sched-name">English</div><div class="sched-teacher">Ms. Roy · Class IX-A</div></div><div class="sched-room">Room 105</div></div>
+          <div class="sched-item purple"><div class="sched-time">11:15–12:15</div><div><div class="sched-name">History</div><div class="sched-teacher">Mr. Gupta · Class VIII-A</div></div><div class="sched-room">Room 303</div></div>
+          <div class="sched-item red"><div class="sched-time">1:00–2:00</div><div><div class="sched-name">Chemistry</div><div class="sched-teacher">Dr. Mehta · Class XI-A</div></div><div class="sched-room">Lab 2</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">📈 Subject Performance</div>
+        <div class="progress-wrap"><div class="progress-label"><span>Mathematics</span><span>78%</span></div><div class="progress-bar"><div class="progress-fill" style="width:78%;background:var(--gold)"></div></div></div>
+        <div class="progress-wrap"><div class="progress-label"><span>Science</span><span>85%</span></div><div class="progress-bar"><div class="progress-fill" style="width:85%;background:var(--teal)"></div></div></div>
+        <div class="progress-wrap"><div class="progress-label"><span>English</span><span>91%</span></div><div class="progress-bar"><div class="progress-fill" style="width:91%;background:var(--green)"></div></div></div>
+        <div class="progress-wrap"><div class="progress-label"><span>Social Studies</span><span>72%</span></div><div class="progress-bar"><div class="progress-fill" style="width:72%;background:var(--purple)"></div></div></div>
+        <div class="progress-wrap"><div class="progress-label"><span>Computer Science</span><span>88%</span></div><div class="progress-bar"><div class="progress-fill" style="width:88%;background:var(--red)"></div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== STUDENTS ==================== -->
+  <div class="page" id="page-students">
+    <div class="stats-grid">
+      <div class="stat-card gold"><div class="stat-icon">👦</div><div class="stat-val" style="color:var(--gold)">682</div><div class="stat-label">Male Students</div></div>
+      <div class="stat-card teal"><div class="stat-icon">👧</div><div class="stat-val" style="color:var(--teal)">602</div><div class="stat-label">Female Students</div></div>
+      <div class="stat-card green"><div class="stat-icon">✅</div><div class="stat-val" style="color:var(--green)">1,210</div><div class="stat-label">Active</div></div>
+      <div class="stat-card red"><div class="stat-icon">⏳</div><div class="stat-val" style="color:var(--red)">74</div><div class="stat-label">Pending Admission</div></div>
+    </div>
+    <div class="sec-header">
+      <div class="sec-title">All Students</div>
+      <div class="sec-actions">
+        <select class="topbar-btn" style="cursor:pointer;background:var(--card2)">
+          <option>All Classes</option><option>Class VI</option><option>Class VII</option><option>Class VIII</option><option>Class IX</option><option>Class X</option>
+        </select>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Student</th><th>Roll No</th><th>Class</th><th>DOB</th><th>Parent</th><th>Phone</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="student-tbody">
+          <tr><td><div class="avatar-cell"><div class="av" style="background:linear-gradient(135deg,#F5A623,#FF6B6B)">AK</div><div><div style="font-weight:600">Aryan Kumar</div><div style="font-size:0.75rem;color:var(--muted)">aryan@student.edu</div></div></div></td><td>2024001</td><td>Class X-A</td><td>12 Mar 2008</td><td>Rajesh Kumar</td><td>9876543210</td><td><span class="badge active">Active</span></td><td><div class="action-btns"><button class="act-btn" onclick="showToast('Viewing Aryan')">View</button><button class="act-btn" onclick="showToast('Editing...')">Edit</button><button class="act-btn danger" onclick="showToast('Deleted!')">Del</button></div></td></tr>
+          <tr><td><div class="avatar-cell"><div class="av" style="background:linear-gradient(135deg,#0DBFBF,#8B5CF6)">PS</div><div><div style="font-weight:600">Priya Sharma</div><div style="font-size:0.75rem;color:var(--muted)">priya@student.edu</div></div></div></td><td>2024002</td><td>Class X-A</td><td>5 Jul 2008</td><td>Mohan Sharma</td><td>9876543211</td><td><span class="badge active">Active</span></td><td><div class="action-btns"><button class="act-btn" onclick="showToast('Viewing Priya')">View</button><button class="act-btn">Edit</button><button class="act-btn danger">Del</button></div></td></tr>
+          <tr><td><div class="avatar-cell"><div class="av" style="background:linear-gradient(135deg,#27C17B,#0DBFBF)">RM</div><div><div style="font-weight:600">Rohit Mishra</div><div style="font-size:0.75rem;color:var(--muted)">rohit@student.edu</div></div></div></td><td>2024003</td><td>Class IX-B</td><td>19 Sep 2009</td><td>Suresh Mishra</td><td>9876543212</td><td><span class="badge active">Active</span></td><td><div class="action-btns"><button class="act-btn">View</button><button class="act-btn">Edit</button><button class="act-btn danger">Del</button></div></td></tr>
+          <tr><td><div class="avatar-cell"><div class="av" style="background:linear-gradient(135deg,#8B5CF6,#F5A623)">SG</div><div><div style="font-weight:600">Sneha Gupta</div><div style="font-size:0.75rem;color:var(--muted)">sneha@student.edu</div></div></div></td><td>2024004</td><td>Class VIII-A</td><td>28 Jan 2010</td><td>Vijay Gupta</td><td>9876543213</td><td><span class="badge pending">Pending</span></td><td><div class="action-btns"><button class="act-btn">View</button><button class="act-btn">Edit</button><button class="act-btn danger">Del</button></div></td></tr>
+          <tr><td><div class="avatar-cell"><div class="av" style="background:linear-gradient(135deg,#E85454,#8B5CF6)">KP</div><div><div style="font-weight:600">Karan Patel</div><div style="font-size:0.75rem;color:var(--muted)">karan@student.edu</div></div></div></td><td>2024005</td><td>Class VII-C</td><td>3 Nov 2010</td><td>Nilesh Patel</td><td>9876543214</td><td><span class="badge inactive">Inactive</span></td><td><div class="action-btns"><button class="act-btn">View</button><button class="act-btn">Edit</button><button class="act-btn danger">Del</button></div></td></tr>
+          <tr><td><div class="avatar-cell"><div class="av" style="background:linear-gradient(135deg,#F5A623,#27C17B)">AJ</div><div><div style="font-weight:600">Ananya Joshi</div><div style="font-size:0.75rem;color:var(--muted)">ananya@student.edu</div></div></div></td><td>2024006</td><td>Class XI-A</td><td>15 Jun 2007</td><td>Deepak Joshi</td><td>9876543215</td><td><span class="badge active">Active</span></td><td><div class="action-btns"><button class="act-btn">View</button><button class="act-btn">Edit</button><button class="act-btn danger">Del</button></div></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ==================== TEACHERS ==================== -->
+  <div class="page" id="page-teachers">
+    <div class="stats-grid">
+      <div class="stat-card gold"><div class="stat-icon">👩‍🏫</div><div class="stat-val" style="color:var(--gold)">86</div><div class="stat-label">Total Teachers</div></div>
+      <div class="stat-card green"><div class="stat-icon">✅</div><div class="stat-val" style="color:var(--green)">82</div><div class="stat-label">Active</div></div>
+      <div class="stat-card teal"><div class="stat-icon">🏆</div><div class="stat-val" style="color:var(--teal)">14</div><div class="stat-label">Dept. Heads</div></div>
+      <div class="stat-card purple"><div class="stat-icon">📚</div><div class="stat-val" style="color:var(--purple)">12</div><div class="stat-label">Subjects Taught</div></div>
+    </div>
+    <div class="sec-header"><div class="sec-title">Teaching Staff</div></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Teacher</th><th>Emp. ID</th><th>Subject</th><th>Classes</th><th>Experience</th><th>Phone</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+          <tr><td><div class="avatar-cell"><div class="av" style="background:linear-gradient(135deg,#F5A623,#E85454)">RS</div><div><div style="font-weight:600">Mr. Ramesh Sharma</div><div style="font-size:0.75rem;color:var(--muted)">HOD — Mathematics</div></div></div></td><td>TCH001</td><td>Mathematics</td><td>IX, X, XI</td><td>18 years</td><td>9811223344</td><td><span class="badge active">Active</span></td><td><div class="action-btns"><button class="act-btn">View</button><button class="act-btn">Edit</button></div></td></tr>
+          <tr><td><div class="avatar-cell"><div class="av" style="background:linear-gradient(135deg,#0DBFBF,#27C17B)">SP</div><div><div style="font-weight:600">Ms. Sunita Patel</div><div style="font-size:0.75rem;color:var(--muted)">Science Department</div></div></div></td><td>TCH002</td><td>Physics</td><td>X, XI, XII</td><td>12 years</td><td>9822334455</td><td><span class="badge active">Active</span></td><td><div class="action-btns"><button class="act-btn">View</button><button class="act-btn">Edit</button></div></td></tr>
+          <tr><td><div class="avatar-cell"><div class="av" style="background:linear-gradient(135deg,#8B5CF6,#0DBFBF)">AR</div><div><div style="font-weight:600">Ms. Anita Roy</div><div style="font-size:0.75rem;color:var(--muted)">English Department</div></div></div></td><td>TCH003</td><td>English</td><td>VI, VII, VIII</td><td>9 years</td><td>9833445566</td><td><span class="badge active">Active</span></td><td><div class="action-btns"><button class="act-btn">View</button><button class="act-btn">Edit</button></div></td></tr>
+          <tr><td><div class="avatar-cell"><div class="av" style="background:linear-gradient(135deg,#27C17B,#F5A623)">DM</div><div><div style="font-weight:600">Dr. Devika Mehta</div><div style="font-size:0.75rem;color:var(--muted)">Science Department</div></div></div></td><td>TCH004</td><td>Chemistry</td><td>XI, XII</td><td>15 years</td><td>9844556677</td><td><span class="badge active">Active</span></td><td><div class="action-btns"><button class="act-btn">View</button><button class="act-btn">Edit</button></div></td></tr>
+          <tr><td><div class="avatar-cell"><div class="av" style="background:linear-gradient(135deg,#E85454,#F5A623)">VG</div><div><div style="font-weight:600">Mr. Vikram Gupta</div><div style="font-size:0.75rem;color:var(--muted)">Social Science Dept.</div></div></div></td><td>TCH005</td><td>History</td><td>VIII, IX, X</td><td>7 years</td><td>9855667788</td><td><span class="badge inactive">On Leave</span></td><td><div class="action-btns"><button class="act-btn">View</button><button class="act-btn">Edit</button></div></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ==================== CLASSES ==================== -->
+  <div class="page" id="page-classes">
+    <div class="sec-header"><div class="sec-title">Class Management</div></div>
+    <div class="grid3">
+      <div class="card" style="border-color:rgba(245,166,35,.3)"><div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:1rem"><div><div style="font-size:0.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;font-weight:700">Section A</div><div style="font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:700;color:var(--gold)">Class X</div></div><div style="font-size:2rem">🏫</div></div><div style="display:flex;gap:2rem;font-size:0.85rem"><div><div style="font-weight:700;font-size:1.2rem">42</div><div style="color:var(--muted)">Students</div></div><div><div style="font-weight:700;font-size:1.2rem">8</div><div style="color:var(--muted)">Subjects</div></div></div><div style="margin-top:1rem;font-size:0.8rem;color:var(--muted)">Class Teacher: <strong style="color:var(--text)">Mr. Sharma</strong></div><button class="topbar-btn" style="width:100%;margin-top:0.8rem" onclick="showToast('Opening Class X-A')">View Class →</button></div>
+      <div class="card" style="border-color:rgba(13,191,191,.3)"><div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:1rem"><div><div style="font-size:0.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;font-weight:700">Section B</div><div style="font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:700;color:var(--teal)">Class X</div></div><div style="font-size:2rem">🏫</div></div><div style="display:flex;gap:2rem;font-size:0.85rem"><div><div style="font-weight:700;font-size:1.2rem">40</div><div style="color:var(--muted)">Students</div></div><div><div style="font-weight:700;font-size:1.2rem">8</div><div style="color:var(--muted)">Subjects</div></div></div><div style="margin-top:1rem;font-size:0.8rem;color:var(--muted)">Class Teacher: <strong style="color:var(--text)">Ms. Patel</strong></div><button class="topbar-btn" style="width:100%;margin-top:0.8rem" onclick="showToast('Opening Class X-B')">View Class →</button></div>
+      <div class="card" style="border-color:rgba(39,193,123,.3)"><div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:1rem"><div><div style="font-size:0.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;font-weight:700">Section A</div><div style="font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:700;color:var(--green)">Class IX</div></div><div style="font-size:2rem">🏫</div></div><div style="display:flex;gap:2rem;font-size:0.85rem"><div><div style="font-weight:700;font-size:1.2rem">44</div><div style="color:var(--muted)">Students</div></div><div><div style="font-weight:700;font-size:1.2rem">8</div><div style="color:var(--muted)">Subjects</div></div></div><div style="margin-top:1rem;font-size:0.8rem;color:var(--muted)">Class Teacher: <strong style="color:var(--text)">Ms. Roy</strong></div><button class="topbar-btn" style="width:100%;margin-top:0.8rem" onclick="showToast('Opening Class IX-A')">View Class →</button></div>
+      <div class="card" style="border-color:rgba(139,92,246,.3)"><div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:1rem"><div><div style="font-size:0.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;font-weight:700">Section A</div><div style="font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:700;color:var(--purple)">Class VIII</div></div><div style="font-size:2rem">🏫</div></div><div style="display:flex;gap:2rem;font-size:0.85rem"><div><div style="font-weight:700;font-size:1.2rem">38</div><div style="color:var(--muted)">Students</div></div><div><div style="font-weight:700;font-size:1.2rem">7</div><div style="color:var(--muted)">Subjects</div></div></div><div style="margin-top:1rem;font-size:0.8rem;color:var(--muted)">Class Teacher: <strong style="color:var(--text)">Mr. Gupta</strong></div><button class="topbar-btn" style="width:100%;margin-top:0.8rem" onclick="showToast('Opening Class VIII-A')">View Class →</button></div>
+      <div class="card" style="border-color:rgba(232,84,84,.3)"><div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:1rem"><div><div style="font-size:0.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;font-weight:700">Section A</div><div style="font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:700;color:var(--red)">Class VII</div></div><div style="font-size:2rem">🏫</div></div><div style="display:flex;gap:2rem;font-size:0.85rem"><div><div style="font-weight:700;font-size:1.2rem">45</div><div style="color:var(--muted)">Students</div></div><div><div style="font-weight:700;font-size:1.2rem">7</div><div style="color:var(--muted)">Subjects</div></div></div><div style="margin-top:1rem;font-size:0.8rem;color:var(--muted)">Class Teacher: <strong style="color:var(--text)">Mr. Singh</strong></div><button class="topbar-btn" style="width:100%;margin-top:0.8rem" onclick="showToast('Opening Class VII-A')">View Class →</button></div>
+      <div class="card" style="border-color:rgba(245,166,35,.3)"><div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:1rem"><div><div style="font-size:0.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;font-weight:700">Section A</div><div style="font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:700;color:var(--gold)">Class VI</div></div><div style="font-size:2rem">🏫</div></div><div style="display:flex;gap:2rem;font-size:0.85rem"><div><div style="font-weight:700;font-size:1.2rem">41</div><div style="color:var(--muted)">Students</div></div><div><div style="font-weight:700;font-size:1.2rem">7</div><div style="color:var(--muted)">Subjects</div></div></div><div style="margin-top:1rem;font-size:0.8rem;color:var(--muted)">Class Teacher: <strong style="color:var(--text)">Ms. Verma</strong></div><button class="topbar-btn" style="width:100%;margin-top:0.8rem" onclick="showToast('Opening Class VI-A')">View Class →</button></div>
+    </div>
+  </div>
+
+  <!-- ==================== ATTENDANCE ==================== -->
+  <div class="page" id="page-attendance">
+    <div class="stats-grid">
+      <div class="stat-card green"><div class="stat-icon">✅</div><div class="stat-val" style="color:var(--green)">1,186</div><div class="stat-label">Present Today</div></div>
+      <div class="stat-card red"><div class="stat-icon">❌</div><div class="stat-val" style="color:var(--red)">98</div><div class="stat-label">Absent Today</div></div>
+      <div class="stat-card gold"><div class="stat-icon">📊</div><div class="stat-val" style="color:var(--gold)">92.3%</div><div class="stat-label">Today's Rate</div></div>
+      <div class="stat-card teal"><div class="stat-icon">⚠️</div><div class="stat-val" style="color:var(--teal)">23</div><div class="stat-label">Below 75%</div></div>
+    </div>
+    <div class="sec-header">
+      <div class="sec-title">Attendance Register — Today</div>
+      <div class="sec-actions">
+        <select class="topbar-btn" style="background:var(--card2);cursor:pointer"><option>Class X-A</option><option>Class X-B</option><option>Class IX-A</option></select>
+        <button class="topbar-btn primary" onclick="showToast('Attendance saved!')">💾 Save</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Student</th><th>Roll No</th><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Total %</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td><div class="avatar-cell"><div class="av" style="background:linear-gradient(135deg,#F5A623,#FF6B6B)">AK</div>Aryan Kumar</div></td><td>2024001</td><td>✅</td><td>✅</td><td>✅</td><td>✅</td><td>✅</td><td><strong style="color:var(--green)">100%</strong></td><td><span class="badge present">Present</span></td></tr>
+          <tr><td><div class="avatar-cell"><div class="av" style="background:linear-gradient(135deg,#0DBFBF,#8B5CF6)">PS</div>Priya Sharma</div></td><td>2024002</td><td>✅</td><td>✅</td><td>❌</td><td>✅</td><td>✅</td><td><strong style="color:var(--gold)">80%</strong></td><td><span class="badge present">Present</span></td></tr>
+          <tr><td><div class="avatar-cell"><div class="av" style="background:linear-gradient(135deg,#27C17B,#0DBFBF)">RM</div>Rohit Mishra</div></td><td>2024003</td><td>❌</td><td>✅</td><td>✅</td><td>❌</td><td>✅</td><td><strong style="color:var(--gold)">60%</strong></td><td><span class="badge absent">Absent</span></td></tr>
+          <tr><td><div class="avatar-cell"><div class="av" style="background:linear-gradient(135deg,#8B5CF6,#F5A623)">SG</div>Sneha Gupta</div></td><td>2024004</td><td>✅</td><td>✅</td><td>✅</td><td>✅</td><td>❌</td><td><strong style="color:var(--green)">80%</strong></td><td><span class="badge absent">Absent</span></td></tr>
+          <tr><td><div class="avatar-cell"><div class="av" style="background:linear-gradient(135deg,#E85454,#8B5CF6)">KP</div>Karan Patel</div></td><td>2024005</td><td>✅</td><td>✅</td><td>✅</td><td>✅</td><td>✅</td><td><strong style="color:var(--green)">100%</strong></td><td><span class="badge present">Present</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ==================== EXAMS ==================== -->
+  <div class="page" id="page-exams">
+    <div class="sec-header"><div class="sec-title">Upcoming Examinations</div></div>
+    <div class="exam-grid">
+      <div class="exam-card"><div class="exam-subject">Mathematics</div><div class="exam-name">Unit Test — Algebra</div><div class="exam-date">📅 17 March 2025</div><div class="exam-info"><span>⏱ 2 hours</span><span>📍 Room 201</span><span>🏫 Class X</span></div></div>
+      <div class="exam-card"><div class="exam-subject">Physics</div><div class="exam-name">Mid-Term Exam</div><div class="exam-date">📅 20 March 2025</div><div class="exam-info"><span>⏱ 3 hours</span><span>📍 Hall A</span><span>🏫 Class XI</span></div></div>
+      <div class="exam-card"><div class="exam-subject">English</div><div class="exam-name">Written Assessment</div><div class="exam-date">📅 22 March 2025</div><div class="exam-info"><span>⏱ 2.5 hours</span><span>📍 Room 105</span><span>🏫 Class IX</span></div></div>
+      <div class="exam-card"><div class="exam-subject">Chemistry</div><div class="exam-name">Practical Exam</div><div class="exam-date">📅 25 March 2025</div><div class="exam-info"><span>⏱ 3 hours</span><span>📍 Lab 2</span><span>🏫 Class XII</span></div></div>
+    </div>
+    <div class="sec-header" style="margin-top:0.5rem"><div class="sec-title">Recent Results — Class X-A</div></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Student</th><th>Math</th><th>Science</th><th>English</th><th>SST</th><th>Computer</th><th>Total</th><th>Grade</th><th>Result</th></tr></thead>
+        <tbody>
+          <tr><td><div class="avatar-cell"><div class="av" style="background:linear-gradient(135deg,#F5A623,#FF6B6B)">AK</div>Aryan Kumar</div></td><td>88</td><td>92</td><td>79</td><td>85</td><td>95</td><td><strong>439/500</strong></td><td><strong style="color:var(--gold)">A+</strong></td><td><span class="badge pass">Pass</span></td></tr>
+          <tr><td><div class="avatar-cell"><div class="av" style="background:linear-gradient(135deg,#0DBFBF,#8B5CF6)">PS</div>Priya Sharma</div></td><td>95</td><td>88</td><td>96</td><td>92</td><td>90</td><td><strong>461/500</strong></td><td><strong style="color:var(--green)">A+</strong></td><td><span class="badge pass">Pass</span></td></tr>
+          <tr><td><div class="avatar-cell"><div class="av" style="background:linear-gradient(135deg,#27C17B,#0DBFBF)">RM</div>Rohit Mishra</div></td><td>62</td><td>70</td><td>65</td><td>58</td><td>74</td><td><strong>329/500</strong></td><td><strong style="color:var(--teal)">B</strong></td><td><span class="badge pass">Pass</span></td></tr>
+          <tr><td><div class="avatar-cell"><div class="av" style="background:linear-gradient(135deg,#E85454,#8B5CF6)">KP</div>Karan Patel</div></td><td>38</td><td>42</td><td>50</td><td>45</td><td>55</td><td><strong>230/500</strong></td><td><strong style="color:var(--red)">D</strong></td><td><span class="badge fail">Fail</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ==================== FEES ==================== -->
+  <div class="page" id="page-fees">
+    <div class="fee-summary">
+      <div class="fee-box"><div class="val" style="color:var(--green)">₹8,40,000</div><div class="lbl">Collected</div></div>
+      <div class="fee-box"><div class="val" style="color:var(--red)">₹1,20,000</div><div class="lbl">Pending</div></div>
+      <div class="fee-box"><div class="val" style="color:var(--gold)">₹9,60,000</div><div class="lbl">Total Due</div></div>
+    </div>
+    <div class="sec-header"><div class="sec-title">Fee Records</div></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Student</th><th>Class</th><th>Fee Type</th><th>Amount</th><th>Due Date</th><th>Paid On</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+          <tr><td><div class="avatar-cell"><div class="av" style="background:linear-gradient(135deg,#F5A623,#FF6B6B)">AK</div>Aryan Kumar</div></td><td>Class X-A</td><td>Tuition Fee</td><td>₹12,000</td><td>5 Mar 2025</td><td>3 Mar 2025</td><td><span class="badge active">Paid</span></td><td><button class="act-btn" onclick="showToast('Receipt generated!')">🧾 Receipt</button></td></tr>
+          <tr><td><div class="avatar-cell"><div class="av" style="background:linear-gradient(135deg,#0DBFBF,#8B5CF6)">PS</div>Priya Sharma</div></td><td>Class X-A</td><td>Tuition + Lab</td><td>₹14,500</td><td>5 Mar 2025</td><td>1 Mar 2025</td><td><span class="badge active">Paid</span></td><td><button class="act-btn" onclick="showToast('Receipt generated!')">🧾 Receipt</button></td></tr>
+          <tr><td><div class="avatar-cell"><div class="av" style="background:linear-gradient(135deg,#E85454,#8B5CF6)">KP</div>Karan Patel</div></td><td>Class VII-C</td><td>Tuition Fee</td><td>₹10,000</td><td>5 Mar 2025</td><td>—</td><td><span class="badge inactive">Overdue</span></td><td><button class="act-btn primary" onclick="showToast('Reminder sent!')">📩 Remind</button></td></tr>
+          <tr><td><div class="avatar-cell"><div class="av" style="background:linear-gradient(135deg,#8B5CF6,#F5A623)">SG</div>Sneha Gupta</div></td><td>Class VIII-A</td><td>Tuition + Sports</td><td>₹11,500</td><td>5 Mar 2025</td><td>—</td><td><span class="badge pending">Pending</span></td><td><button class="act-btn" onclick="showToast('Reminder sent!')">📩 Remind</button></td></tr>
+          <tr><td><div class="avatar-cell"><div class="av" style="background:linear-gradient(135deg,#27C17B,#0DBFBF)">RM</div>Rohit Mishra</div></td><td>Class IX-B</td><td>Tuition Fee</td><td>₹12,000</td><td>5 Mar 2025</td><td>4 Mar 2025</td><td><span class="badge active">Paid</span></td><td><button class="act-btn" onclick="showToast('Receipt generated!')">🧾 Receipt</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ==================== NOTICE BOARD ==================== -->
+  <div class="page" id="page-notice">
+    <div class="sec-header"><div class="sec-title">Notice Board</div></div>
+    <div class="grid2">
+      <div>
+        <div class="notice-list">
+          <div class="notice urgent"><div class="notice-title">🚨 URGENT: Parent-Teacher Meeting</div><div style="font-size:0.85rem;color:var(--muted);margin-top:0.5rem">All parents of Class IX and X students are requested to attend the PTM scheduled on 15th March 2025 at 10:00 AM in the school auditorium.</div><div class="notice-meta">📌 Admin · 12 March 2025 · <span style="color:var(--red)">Urgent</span></div></div>
+          <div class="notice"><div class="notice-title">🏃 Annual Sports Day — 22nd March</div><div style="font-size:0.85rem;color:var(--muted);margin-top:0.5rem">The Annual Sports Day will be held on 22nd March. Students interested in participating must register with their class teacher by 18th March.</div><div class="notice-meta">📌 Principal · 10 March 2025</div></div>
+          <div class="notice info"><div class="notice-title">📚 Library Book Renewal Notice</div><div style="font-size:0.85rem;color:var(--muted);margin-top:0.5rem">All students are reminded to renew their library books before 20th March to avoid a late fine. Bring your library card.</div><div class="notice-meta">📌 Librarian · 9 March 2025</div></div>
+          <div class="notice"><div class="notice-title">🎓 Scholarship Applications Open</div><div style="font-size:0.85rem;color:var(--muted);margin-top:0.5rem">Applications for the Merit Scholarship 2025 are now open for students scoring above 85%. Last date: 31st March.</div><div class="notice-meta">📌 Admin · 8 March 2025</div></div>
+          <div class="notice info"><div class="notice-title">🌊 Holiday — Holi Celebration</div><div style="font-size:0.85rem;color:var(--muted);margin-top:0.5rem">The school will remain closed on 14th March on account of Holi. Classes will resume on 17th March.</div><div class="notice-meta">📌 Principal · 7 March 2025</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">📝 Post New Notice</div>
+        <div style="display:flex;flex-direction:column;gap:1rem">
+          <div class="form-group"><label class="form-label">Title</label><input class="form-input" type="text" placeholder="Notice title..."></div>
+          <div class="form-group"><label class="form-label">Category</label><select class="form-select"><option>General</option><option>Urgent</option><option>Academic</option><option>Event</option><option>Holiday</option></select></div>
+          <div class="form-group"><label class="form-label">Message</label><textarea class="form-input" rows="5" placeholder="Type your notice here..."></textarea></div>
+          <div class="form-group"><label class="form-label">Target Audience</label><select class="form-select"><option>All</option><option>Students Only</option><option>Teachers Only</option><option>Parents Only</option></select></div>
+          <button class="topbar-btn primary" onclick="showToast('Notice posted successfully!')" style="padding:0.75rem">📢 Post Notice</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TIMETABLE ==================== -->
+  <div class="page" id="page-timetable">
+    <div class="sec-header">
+      <div class="sec-title">Weekly Timetable</div>
+      <div class="sec-actions">
+        <select class="topbar-btn" style="background:var(--card2);cursor:pointer"><option>Class X-A</option><option>Class IX-A</option><option>Class VIII-A</option></select>
+      </div>
+    </div>
+    <div class="table-wrap" style="overflow-x:auto">
+      <table>
+        <thead><tr><th>Time</th><th>Monday</th><th>Tuesday</th><th>Wednesday</th><th>Thursday</th><th>Friday</th><th>Saturday</th></tr></thead>
+        <tbody>
+          <tr><td style="color:var(--muted);font-size:0.8rem;font-weight:700">8:00–9:00</td><td><div style="color:var(--gold);font-weight:700">Mathematics</div><div style="font-size:0.75rem;color:var(--muted)">Mr. Sharma · R201</div></td><td><div style="color:var(--teal);font-weight:700">Physics</div><div style="font-size:0.75rem;color:var(--muted)">Ms. Patel · Lab1</div></td><td><div style="color:var(--green);font-weight:700">English</div><div style="font-size:0.75rem;color:var(--muted)">Ms. Roy · R105</div></td><td><div style="color:var(--gold);font-weight:700">Mathematics</div><div style="font-size:0.75rem;color:var(--muted)">Mr. Sharma · R201</div></td><td><div style="color:var(--purple);font-weight:700">Chemistry</div><div style="font-size:0.75rem;color:var(--muted)">Dr. Mehta · Lab2</div></td><td><div style="color:var(--red);font-weight:700">Computer</div><div style="font-size:0.75rem;color:var(--muted)">Mr. Verma · Lab3</div></td></tr>
+          <tr><td style="color:var(--muted);font-size:0.8rem;font-weight:700">9:00–10:00</td><td><div style="color:var(--teal);font-weight:700">Physics</div><div style="font-size:0.75rem;color:var(--muted)">Ms. Patel · Lab1</div></td><td><div style="color:var(--green);font-weight:700">English</div><div style="font-size:0.75rem;color:var(--muted)">Ms. Roy · R105</div></td><td><div style="color:var(--gold);font-weight:700">Mathematics</div><div style="font-size:0.75rem;color:var(--muted)">Mr. Sharma · R201</div></td><td><div style="color:var(--purple);font-weight:700">History</div><div style="font-size:0.75rem;color:var(--muted)">Mr. Gupta · R303</div></td><td><div style="color:var(--gold);font-weight:700">Mathematics</div><div style="font-size:0.75rem;color:var(--muted)">Mr. Sharma · R201</div></td><td><div style="color:var(--teal);font-weight:700">Physics</div><div style="font-size:0.75rem;color:var(--muted)">Ms. Patel · Lab1</div></td></tr>
+          <tr><td style="color:var(--muted);font-size:0.8rem;font-weight:700;background:rgba(245,166,35,.05)" colspan="7"><div style="padding:0.2rem 0;text-align:center;color:var(--muted)">— Break 10:00–10:15 —</div></td></tr>
+          <tr><td style="color:var(--muted);font-size:0.8rem;font-weight:700">10:15–11:15</td><td><div style="color:var(--green);font-weight:700">English</div><div style="font-size:0.75rem;color:var(--muted)">Ms. Roy · R105</div></td><td><div style="color:var(--gold);font-weight:700">Mathematics</div><div style="font-size:0.75rem;color:var(--muted)">Mr. Sharma · R201</div></td><td><div style="color:var(--purple);font-weight:700">Chemistry</div><div style="font-size:0.75rem;color:var(--muted)">Dr. Mehta · Lab2</div></td><td><div style="color:var(--teal);font-weight:700">Physics</div><div style="font-size:0.75rem;color:var(--muted)">Ms. Patel · Lab1</div></td><td><div style="color:var(--purple);font-weight:700">History</div><div style="font-size:0.75rem;color:var(--muted)">Mr. Gupta · R303</div></td><td><div style="color:var(--green);font-weight:700">PE / Sports</div><div style="font-size:0.75rem;color:var(--muted)">Coach Raj · Ground</div></td></tr>
+          <tr><td style="color:var(--muted);font-size:0.8rem;font-weight:700">11:15–12:15</td><td><div style="color:var(--purple);font-weight:700">History</div><div style="font-size:0.75rem;color:var(--muted)">Mr. Gupta · R303</div></td><td><div style="color:var(--red);font-weight:700">Computer</div><div style="font-size:0.75rem;color:var(--muted)">Mr. Verma · Lab3</div></td><td><div style="color:var(--green);font-weight:700">English</div><div style="font-size:0.75rem;color:var(--muted)">Ms. Roy · R105</div></td><td><div style="color:var(--red);font-weight:700">Computer</div><div style="font-size:0.75rem;color:var(--muted)">Mr. Verma · Lab3</div></td><td><div style="color:var(--teal);font-weight:700">Physics</div><div style="font-size:0.75rem;color:var(--muted)">Ms. Patel · Lab1</div></td><td><div style="color:var(--gold);font-weight:700">Art & Craft</div><div style="font-size:0.75rem;color:var(--muted)">Ms. Nair · R102</div></td></tr>
+          <tr><td style="color:var(--muted);font-size:0.8rem;font-weight:700;background:rgba(245,166,35,.05)" colspan="7"><div style="padding:0.2rem 0;text-align:center;color:var(--muted)">— Lunch 12:15–1:00 —</div></td></tr>
+          <tr><td style="color:var(--muted);font-size:0.8rem;font-weight:700">1:00–2:00</td><td><div style="color:var(--red);font-weight:700">Computer</div><div style="font-size:0.75rem;color:var(--muted)">Mr. Verma · Lab3</div></td><td><div style="color:var(--purple);font-weight:700">Chemistry</div><div style="font-size:0.75rem;color:var(--muted)">Dr. Mehta · Lab2</div></td><td><div style="color:var(--red);font-weight:700">Computer</div><div style="font-size:0.75rem;color:var(--muted)">Mr. Verma · Lab3</div></td><td><div style="color:var(--green);font-weight:700">English</div><div style="font-size:0.75rem;color:var(--muted)">Ms. Roy · R105</div></td><td><div style="color:var(--gold);font-weight:700">Mathematics</div><div style="font-size:0.75rem;color:var(--muted)">Mr. Sharma · R201</div></td><td style="color:var(--muted);font-size:0.8rem">—</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ==================== LIBRARY ==================== -->
+  <div class="page" id="page-library">
+    <div class="stats-grid">
+      <div class="stat-card gold"><div class="stat-icon">📚</div><div class="stat-val" style="color:var(--gold)">4,820</div><div class="stat-label">Total Books</div></div>
+      <div class="stat-card red"><div class="stat-icon">📖</div><div class="stat-val" style="color:var(--red)">234</div><div class="stat-label">Issued</div></div>
+      <div class="stat-card green"><div class="stat-icon">✅</div><div class="stat-val" style="color:var(--green)">4,586</div><div class="stat-label">Available</div></div>
+      <div class="stat-card teal"><div class="stat-icon">⚠️</div><div class="stat-val" style="color:var(--teal)">18</div><div class="stat-label">Overdue Returns</div></div>
+    </div>
+    <div class="sec-header"><div class="sec-title">Book Issue Records</div></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Book Title</th><th>Author</th><th>ISBN</th><th>Issued To</th><th>Issue Date</th><th>Due Date</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+          <tr><td><strong>NCERT Mathematics XII</strong></td><td>NCERT</td><td>978-81-7450-123</td><td>Aryan Kumar (X-A)</td><td>1 Mar 2025</td><td>31 Mar 2025</td><td><span class="badge active">Issued</span></td><td><button class="act-btn" onclick="showToast('Book returned!')">↩ Return</button></td></tr>
+          <tr><td><strong>Wings of Fire</strong></td><td>APJ Abdul Kalam</td><td>978-81-7371-146</td><td>Priya Sharma (X-A)</td><td>5 Mar 2025</td><td>4 Apr 2025</td><td><span class="badge active">Issued</span></td><td><button class="act-btn" onclick="showToast('Book returned!')">↩ Return</button></td></tr>
+          <tr><td><strong>Discovery of India</strong></td><td>Jawaharlal Nehru</td><td>978-01-4303-578</td><td>Sneha Gupta (VIII-A)</td><td>20 Feb 2025</td><td>20 Mar 2025</td><td><span class="badge inactive">Overdue</span></td><td><button class="act-btn danger" onclick="showToast('Fine applied!')">💰 Fine</button></td></tr>
+          <tr><td><strong>The Alchemist</strong></td><td>Paulo Coelho</td><td>978-00-6231-500</td><td>Karan Patel (VII-C)</td><td>1 Mar 2025</td><td>31 Mar 2025</td><td><span class="badge active">Issued</span></td><td><button class="act-btn" onclick="showToast('Book returned!')">↩ Return</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-title">Add New Student</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="form-grid" id="modal-content">
+      <div class="form-group"><label class="form-label">First Name</label><input class="form-input" type="text" placeholder="Enter first name"></div>
+      <div class="form-group"><label class="form-label">Last Name</label><input class="form-input" type="text" placeholder="Enter last name"></div>
+      <div class="form-group"><label class="form-label">Date of Birth</label><input class="form-input" type="date"></div>
+      <div class="form-group"><label class="form-label">Gender</label><select class="form-select"><option>Male</option><option>Female</option><option>Other</option></select></div>
+      <div class="form-group"><label class="form-label">Class</label><select class="form-select"><option>Class VI</option><option>Class VII</option><option>Class VIII</option><option>Class IX</option><option>Class X</option><option>Class XI</option><option>Class XII</option></select></div>
+      <div class="form-group"><label class="form-label">Section</label><select class="form-select"><option>A</option><option>B</option><option>C</option></select></div>
+      <div class="form-group"><label class="form-label">Parent Name</label><input class="form-input" type="text" placeholder="Parent/Guardian name"></div>
+      <div class="form-group"><label class="form-label">Phone</label><input class="form-input" type="tel" placeholder="Contact number"></div>
+      <div class="form-group full"><label class="form-label">Address</label><textarea class="form-input" rows="2" placeholder="Full address"></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="topbar-btn" onclick="closeModal()">Cancel</button>
+      <button class="topbar-btn primary" onclick="saveModal()">✓ Save Student</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">✓ Done!</div>
+
+<script>
+const pages = {
+  dashboard: 'Dashboard',
+  students: 'Students',
+  teachers: 'Teachers',
+  classes: 'Classes',
+  attendance: 'Attendance',
+  exams: 'Exams & Results',
+  fees: 'Fee Management',
+  notice: 'Notice Board',
+  timetable: 'Timetable',
+  library: 'Library'
+};
+
+const modalTitles = {
+  dashboard: 'Add New Item',
+  students: 'Enroll New Student',
+  teachers: 'Add New Teacher',
+  classes: 'Create New Class',
+  attendance: 'Mark Attendance',
+  exams: 'Schedule New Exam',
+  fees: 'Record Fee Payment',
+  notice: 'Post New Notice',
+  timetable: 'Add Class Period',
+  library: 'Issue a Book'
+};
+
+let currentPage = 'dashboard';
+
+function showPage(id, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  if (el) el.classList.add('active');
+  document.getElementById('page-title').textContent = pages[id];
+  currentPage = id;
+  if (window.innerWidth <= 768) document.getElementById('sidebar').classList.remove('open');
+}
+
+function openModal() {
+  document.getElementById('modal-title').textContent = modalTitles[currentPage] || 'Add New';
+  document.getElementById('modal').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('modal').classList.remove('open');
+}
+
+function saveModal() {
+  closeModal();
+  showToast('✓ Saved successfully!');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  setTimeout(() => t.style.display = 'none', 2200);
+}
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+}
+
+document.getElementById('modal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+</script>
+</body>
+</html>
